@@ -146,6 +146,8 @@ settings( array( 'extra_tag' => 'superseded' ) );
 
 $idea = wp_insert_post( array( 'post_title' => 'Big idea', 'post_status' => 'publish' ) );
 check( 'fork links carry the kind', false !== strpos( forkposter_fork_url( $idea, FORKPOSTER_KIND_BRANCH ), 'kind=branch' ) );
+// The block editor gets this URL as JSON, so it must not be HTML-escaped.
+check( 'fork links are raw URLs', false === strpos( forkposter_fork_url( $idea, FORKPOSTER_KIND_BRANCH ), '&amp;' ) );
 $econ = forkposter_create_fork( get_post( $idea ), FORKPOSTER_KIND_BRANCH );
 check( 'branch draft records its kind', forkposter_is_branch( $econ ) );
 delete_post_meta( $a, FORKPOSTER_META_KIND ); // Like a fork made before branches existed.

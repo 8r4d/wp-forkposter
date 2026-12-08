@@ -37,19 +37,22 @@ function forkposter_user_can_fork( $post ): bool {
 }
 
 /**
+ * The raw (unescaped) URL that forks a post. Escape it with esc_url() when
+ * printing it into HTML. It's raw rather than built with wp_nonce_url(),
+ * which HTML-escapes "&" to "&amp;" and so breaks the URL when it's passed
+ * to JavaScript (the block editor panel) instead of printed.
+ *
  * @param string $kind FORKPOSTER_KIND_UPDATE or FORKPOSTER_KIND_BRANCH.
  */
 function forkposter_fork_url( int $post_id, string $kind = FORKPOSTER_KIND_UPDATE ): string {
-	return wp_nonce_url(
-		add_query_arg(
-			array(
-				'action' => 'forkposter_fork',
-				'post'   => $post_id,
-				'kind'   => forkposter_sanitize_kind( $kind ),
-			),
-			admin_url( 'admin-post.php' )
+	return add_query_arg(
+		array(
+			'action'   => 'forkposter_fork',
+			'post'     => $post_id,
+			'kind'     => forkposter_sanitize_kind( $kind ),
+			'_wpnonce' => wp_create_nonce( 'forkposter_fork_' . $post_id ),
 		),
-		'forkposter_fork_' . $post_id
+		admin_url( 'admin-post.php' )
 	);
 }
 
