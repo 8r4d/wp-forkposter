@@ -4,7 +4,7 @@ Tags: versions, revisions, rewrite, archive, duplicate post
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.6.0
 License: GPL-2.0-or-later
 
 Fork a published post into a new version. The original stays live, labeled as an earlier version and linked to the new one.
