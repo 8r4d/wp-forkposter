@@ -48,7 +48,7 @@ function forkposter_post_link_html( WP_Post $post ): string {
 		'<a href="%s">%s</a>',
 		esc_url( get_permalink( $post ) ),
 		// Use the raw title so our own the_title filter can't add a badge inside the link.
-		esc_html( forkposter_title_with_version( $post ) )
+		esc_html( forkposter_title_with_version( $post ) ) . forkposter_subtitle_html( $post->ID )
 	);
 }
 
@@ -365,8 +365,9 @@ function forkposter_history_html( int $post_id, string $wrapper_attributes = 'cl
  */
 function forkposter_history_item( WP_Post $version, int $current_id ): string {
 	$label = sprintf(
-		'%s <span class="forkposter-history__date">%s</span>',
+		'%s%s <span class="forkposter-history__date">%s</span>',
 		esc_html( forkposter_title_with_version( $version ) ),
+		forkposter_subtitle_html( $version->ID ),
 		esc_html( get_the_date( '', $version ) )
 	);
 	if ( forkposter_is_branch( $version->ID ) ) {
@@ -423,10 +424,11 @@ function forkposter_series_html( int $post_id, string $wrapper_attributes = 'cla
 			$label = esc_html( $newest->post_title ?: __( '(no title)', 'forkposter' ) );
 		} else {
 			$label = esc_html( forkposter_title_with_version( $newest ) );
-			// The part is a branch even when its newest version is an update of it.
-			if ( forkposter_is_branch( $part[0]->ID ) ) {
-				$label .= sprintf( ' <span class="forkposter-history__kind">%s</span>', esc_html( forkposter_setting( 'branch_label' ) ) );
-			}
+		}
+		$label .= forkposter_series_part_subtitle_html( $part );
+		// The part is a branch even when its newest version is an update of it.
+		if ( ! $plain && forkposter_is_branch( $part[0]->ID ) ) {
+			$label .= sprintf( ' <span class="forkposter-history__kind">%s</span>', esc_html( forkposter_setting( 'branch_label' ) ) );
 		}
 		if ( $newest->ID === $post_id ) {
 			$items .= '<li class="forkposter-history__current" aria-current="page">' . $label . '</li>';
@@ -444,4 +446,20 @@ function forkposter_series_html( int $post_id, string $wrapper_attributes = 'cla
 		esc_attr( forkposter_setting( 'series_heading' ) ),
 		$items
 	);
+}
+
+/**
+ * The subtitle for a series part: its newest version's, or else the newest
+ * earlier version's that has one (for parts updated before a subtitle was set).
+ *
+ * @param WP_Post[] $part The part's versions, oldest first.
+ */
+function forkposter_series_part_subtitle_html( array $part ): string {
+	foreach ( array_reverse( $part ) as $version ) {
+		$html = forkposter_subtitle_html( $version->ID );
+		if ( '' !== $html ) {
+			return $html;
+		}
+	}
+	return '';
 }

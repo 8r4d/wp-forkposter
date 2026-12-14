@@ -208,6 +208,24 @@ check( 'series list marks the part being read', false !== strpos( $series, 'fork
 check( 'series list on the newest version leaves its own part unlinked', false !== strpos( forkposter_series_html( $h4 ), 'aria-current="page">Tree, branch updated <span' ) );
 check( 'series list labels branches', false !== strpos( forkposter_series_html( $h1 ), 'forkposter-history__kind' ) );
 check( 'plain series list has no branch labels', false === strpos( forkposter_series_html( $h1, 'class="forkposter-series"', true ), 'forkposter-history__kind' ) );
+// Subtitles tell parts with the same title apart.
+forkposter_set_subtitle( $h1, '  The roots  ' );
+check( 'subtitle is trimmed when saved', 'The roots' === forkposter_get_subtitle( $h1 ) );
+check( 'series part falls back to an earlier version\'s subtitle', false !== strpos( forkposter_series_html( $h3 ), 'forkposter-subtitle">— The roots</span>' ) );
+forkposter_set_subtitle( $h4, 'The <b>leaves</b>' );
+check( 'series list shows the newest version\'s subtitle, without tags', false !== strpos( forkposter_series_html( $h1 ), '— The leaves</span>' ) );
+check( 'plain series list still shows subtitles', false !== strpos( forkposter_series_html( $h1, 'class="forkposter-series"', true ), '— The roots</span>' ) );
+check( 'history list shows subtitles', false !== strpos( forkposter_history_html( $h2 ), '— The roots</span>' ) && false !== strpos( forkposter_history_html( $h2 ), '— The leaves</span>' ) );
+$sub_update = forkposter_create_fork( get_post( $h4 ) );
+$sub_branch = forkposter_create_fork( get_post( $h4 ), FORKPOSTER_KIND_BRANCH );
+check( 'an update keeps its parent\'s subtitle', 'The leaves' === forkposter_get_subtitle( $sub_update ) );
+check( 'a branch starts without a subtitle', '' === forkposter_get_subtitle( $sub_branch ) );
+wp_delete_post( $sub_update, true );
+wp_delete_post( $sub_branch, true );
+forkposter_set_subtitle( $h1, '' );
+check( 'clearing the subtitle removes it', ! metadata_exists( 'post', $h1, FORKPOSTER_META_SUBTITLE ) );
+forkposter_set_subtitle( $h4, '' );
+
 $GLOBALS['post'] = get_post( $h1 );
 setup_postdata( $GLOBALS['post'] );
 check( 'series block and shortcode render', false !== strpos( do_blocks( '<!-- wp:forkposter/series /-->' ), 'wp-block-forkposter-series' ) && false !== strpos( do_shortcode( '[forkposter_series]' ), 'In this series' ) );
@@ -411,6 +429,17 @@ $_POST = array(
 forkposter_save_meta_box( $n2, get_post( $n2 ) );
 check( 'saving trims the number', '2.1' === forkposter_get_version( $n2 ) );
 check( 'saving without the note field keeps the note', 'keep me' === get_post_meta( $n2, FORKPOSTER_META_NOTE, true ) );
+check( 'meta box shows the subtitle field on a fork', false !== strpos( $box, 'name="forkposter_subtitle"' ) );
+$_POST = array(
+	'forkposter_meta_box_nonce' => wp_create_nonce( 'forkposter_save_meta_box' ),
+	'forkposter_subtitle'       => ' Second look ',
+);
+forkposter_save_meta_box( $n2, get_post( $n2 ) );
+check( 'meta box saves the subtitle', 'Second look' === forkposter_get_subtitle( $n2 ) );
+forkposter_set_subtitle( $n2, '' );
+ob_start();
+forkposter_render_meta_box( get_post( $solo ) );
+check( 'meta box hides the subtitle field on a post without versions', false === strpos( ob_get_clean(), 'forkposter_subtitle' ) );
 $_POST = array();
 forkposter_set_version( $n2, '2.0' );
 
@@ -420,6 +449,7 @@ section( 'Block editor data' );
 $registered = get_registered_meta_keys( 'post', 'post' );
 check( 'version meta is exposed to the block editor', ! empty( $registered[ FORKPOSTER_META_VERSION ]['show_in_rest'] ) );
 check( 'note meta is exposed to the block editor', ! empty( $registered[ FORKPOSTER_META_NOTE ]['show_in_rest'] ) );
+check( 'subtitle meta is exposed to the block editor', ! empty( $registered[ FORKPOSTER_META_SUBTITLE ]['show_in_rest'] ) );
 check( 'version meta is kept in revisions', ! empty( $registered[ FORKPOSTER_META_VERSION ]['revisions_enabled'] ) );
 $data = forkposter_editor_data( get_post( $n2 ) );
 check( 'panel data names the parent', $data['parent'] && $data['parent']['id'] === $n1 );

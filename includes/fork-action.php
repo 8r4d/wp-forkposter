@@ -153,6 +153,12 @@ function forkposter_create_fork( WP_Post $post, string $kind = FORKPOSTER_KIND_U
 	update_post_meta( $fork_id, FORKPOSTER_META_PARENT, $post->ID );
 	update_post_meta( $fork_id, FORKPOSTER_META_KIND, forkposter_sanitize_kind( $kind ) );
 
+	// An update continues the same part of a series, so it keeps the subtitle; a branch starts a new part.
+	$subtitle = forkposter_get_subtitle( $post->ID );
+	if ( '' !== $subtitle && FORKPOSTER_KIND_UPDATE === forkposter_sanitize_kind( $kind ) ) {
+		forkposter_set_subtitle( $fork_id, $subtitle );
+	}
+
 	if ( forkposter_versions_enabled() ) {
 		forkposter_number_fork( $post->ID, $fork_id );
 	}

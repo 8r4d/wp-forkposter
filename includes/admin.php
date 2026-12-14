@@ -171,6 +171,17 @@ function forkposter_render_meta_box( WP_Post $post ) {
 	$successor = forkposter_get_successor( $post->ID );
 	$latest    = forkposter_get_latest( $post->ID );
 	$branches  = forkposter_get_branches( $post->ID );
+	$subtitle  = forkposter_get_subtitle( $post->ID );
+
+	// Only posts with other versions appear in version and series lists.
+	if ( $parent_id || $successor || '' !== $subtitle || forkposter_has_any_branch( $post->ID ) ) {
+		printf(
+			'<p><label for="forkposter_subtitle"><strong>%s</strong></label><input type="text" id="forkposter_subtitle" name="forkposter_subtitle" class="widefat" value="%s" maxlength="120"><span class="description">%s</span></p>',
+			esc_html__( 'Subtitle', 'forkposter' ),
+			esc_attr( $subtitle ),
+			esc_html__( 'Optional. Shown after the title in the Series list and Version history, to tell parts apart. Updates keep it; new branches start without one.', 'forkposter' )
+		);
+	}
 
 	if ( $successor ) {
 		printf(
@@ -264,6 +275,11 @@ function forkposter_save_meta_box( int $post_id, WP_Post $post ) {
 	// The field is only shown while version numbers are on.
 	if ( isset( $_POST['forkposter_version'] ) ) {
 		forkposter_set_version( $post_id, wp_unslash( $_POST['forkposter_version'] ) );
+	}
+
+	// The field is only shown on posts with other versions.
+	if ( isset( $_POST['forkposter_subtitle'] ) ) {
+		forkposter_set_subtitle( $post_id, wp_unslash( $_POST['forkposter_subtitle'] ) );
 	}
 
 	// The kind and note fields are only shown on forks whose original still exists.

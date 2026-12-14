@@ -24,6 +24,7 @@
 	var META_VERSION = '_forkposter_version';
 	var META_NOTE = '_forkposter_note';
 	var META_KIND = '_forkposter_kind';
+	var META_SUBTITLE = '_forkposter_subtitle';
 
 	// Mirrors forkposter_number_words() in includes/model.php.
 	function numberWords( n ) {
@@ -129,6 +130,25 @@
 					help: version
 						? sprintf( /* translators: %s: formatted version, e.g. v.2.0 */ __( 'Shown as “%s”', 'forkposter' ), formatVersion( version, isBranch ) )
 						: __( 'For example 2 or 2.0', 'forkposter' ),
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true,
+				} )
+			);
+		}
+
+		var subtitle = state.meta[ META_SUBTITLE ] || '';
+		// Only posts with other versions appear in version and series lists.
+		if ( data.inFamily || subtitle ) {
+			parts.push(
+				el( TextControl, {
+					key: 'subtitle',
+					label: __( 'Subtitle', 'forkposter' ),
+					value: subtitle,
+					maxLength: 120,
+					onChange: function ( value ) {
+						setMeta( META_SUBTITLE, value );
+					},
+					help: __( 'Optional. Shown after the title in the Series list and Version history, to tell parts apart. Updates keep it; new branches start without one.', 'forkposter' ),
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true,
 				} )

@@ -22,6 +22,7 @@ const FORKPOSTER_META_ADDED_TAG     = '_forkposter_added_tag';
 const FORKPOSTER_META_VERSION       = '_forkposter_version';
 const FORKPOSTER_META_KIND          = '_forkposter_kind';
 const FORKPOSTER_META_BRANCHED_INTO = '_forkposter_branched_into';
+const FORKPOSTER_META_SUBTITLE      = '_forkposter_subtitle';
 const FORKPOSTER_KIND_UPDATE        = 'update';
 const FORKPOSTER_KIND_BRANCH        = 'branch';
 const FORKPOSTER_TAXONOMY           = 'forkposter_state';
@@ -399,6 +400,32 @@ function forkposter_set_version( int $post_id, string $version ) {
 	} else {
 		update_post_meta( $post_id, FORKPOSTER_META_VERSION, $version );
 	}
+}
+
+function forkposter_sanitize_subtitle( $subtitle ): string {
+	return mb_substr( trim( sanitize_text_field( (string) $subtitle ) ), 0, 120 );
+}
+
+function forkposter_get_subtitle( int $post_id ): string {
+	return (string) get_post_meta( $post_id, FORKPOSTER_META_SUBTITLE, true );
+}
+
+function forkposter_set_subtitle( int $post_id, string $subtitle ) {
+	$subtitle = forkposter_sanitize_subtitle( $subtitle );
+	if ( '' === $subtitle ) {
+		delete_post_meta( $post_id, FORKPOSTER_META_SUBTITLE );
+	} else {
+		update_post_meta( $post_id, FORKPOSTER_META_SUBTITLE, $subtitle );
+	}
+}
+
+/**
+ * A post's subtitle as escaped HTML to follow its title in version and series
+ * lists (" — Part one: the roots"), or '' when it has none.
+ */
+function forkposter_subtitle_html( int $post_id ): string {
+	$subtitle = forkposter_get_subtitle( $post_id );
+	return '' === $subtitle ? '' : ' <span class="forkposter-subtitle">— ' . esc_html( $subtitle ) . '</span>';
 }
 
 /**

@@ -9,10 +9,11 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', 'forkposter_register_meta' );
 function forkposter_register_meta() {
 	$fields = array(
-		FORKPOSTER_META_VERSION => static function ( $value ) {
+		FORKPOSTER_META_VERSION  => static function ( $value ) {
 			return substr( trim( sanitize_text_field( $value ) ), 0, 20 );
 		},
-		FORKPOSTER_META_NOTE    => 'sanitize_textarea_field',
+		FORKPOSTER_META_NOTE     => 'sanitize_textarea_field',
+		FORKPOSTER_META_SUBTITLE => 'forkposter_sanitize_subtitle',
 	);
 
 	foreach ( forkposter_post_types() as $post_type ) {
@@ -30,7 +31,7 @@ function forkposter_register_meta() {
 					'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
 						return current_user_can( 'edit_post', $post_id );
 					},
-					// Keep the number and note in the post's revision history.
+					// Keep the number, note and subtitle in the post's revision history.
 					'revisions_enabled' => post_type_supports( $post_type, 'revisions' ),
 				)
 			);
@@ -119,6 +120,7 @@ function forkposter_editor_data( WP_Post $post ): array {
 		'versionFormat'    => (string) forkposter_setting( 'version_format' ),
 		'branchFormat'     => (string) forkposter_setting( 'branch_format' ),
 		'isFork'           => (bool) $parent_id,
+		'inFamily'         => $parent_id || $successor || forkposter_has_any_branch( $post->ID ),
 		'oldLabel'         => (string) forkposter_setting( 'old_label' ),
 		'parent'           => $parent ? forkposter_editor_post_ref( $parent ) : null,
 		'parentMissing'    => $parent_id && ! $parent,
